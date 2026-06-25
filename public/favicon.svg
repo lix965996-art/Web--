@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <defs>
+    <linearGradient id="barGrad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#93b4ff"/>
+      <stop offset="100%" stop-color="#4a6cf7"/>
+    </linearGradient>
+    <linearGradient id="bookGrad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#1e3a6e"/>
+      <stop offset="100%" stop-color="#0f1f3d"/>
+    </linearGradient>
+  </defs>
+  <!-- 圆角背景 -->
+  <rect width="512" height="512" rx="108" fill="#f0f4ff"/>
+  <!-- 左书页 -->
+  <path d="M256 340 L100 290 L100 170 Q100 160 110 158 L256 210 Z" fill="url(#bookGrad)"/>
+  <!-- 右书页 -->
+  <path d="M256 340 L412 290 L412 170 Q412 160 402 158 L256 210 Z" fill="url(#bookGrad)"/>
+  <!-- 柱状图 1（左） -->
+  <rect x="195" y="130" width="36" height="120" rx="8" fill="url(#barGrad)" opacity="0.7"/>
+  <!-- 柱状图 2（中） -->
+  <rect x="238" y="90" width="36" height="160" rx="8" fill="url(#barGrad)" opacity="0.85"/>
+  <!-- 柱状图 3（右） -->
+  <rect x="281" y="55" width="36" height="195" rx="8" fill="url(#barGrad)"/>
+</svg>

@@ -1,0 +1,433 @@
+﻿/* CSS 自定义属性（CSS Variables）设计令牌系统
+   所有颜色、字体、间距集中定义在此，组件通过 var(--xxx) 引用
+   修改此处即可全局换肤 */
+
+:root {
+  /* 色彩 · 冷调学术 */
+  --ink: #0e1116; /* 主文字、近黑 */
+  --ink-2: #3a3f4b; /* 次级文字 */
+  --ink-3: #6b7280; /* 弱化文字 */
+  --ink-4: #9ca3af; /* 占位/禁用 */
+
+  --paper: #f4f5f7; /* 页面底色（冷灰） */
+  --surface: #ffffff; /* 卡片/弹层 */
+  --surface-2: #f9fafb; /* 次级表面 */
+  --surface-3: #f1f2f5; /* 三级表面（输入框、chip） */
+
+  --line: #e2e4e9; /* 细分割线 */
+  --line-2: #d1d5db; /* 强调分割线 */
+  --line-strong: #9ca3af; /* 强分割线（不常用） */
+
+  --accent: #1e3a8a; /* 学术蓝（深海蓝） */
+  --accent-soft: #e5eaf5; /* 学术蓝淡背景 */
+  --accent-line: #c7d1e6; /* 学术蓝淡描边 */
+
+  /* 信号色 · 克制 */
+  --warn: #b45309; /* 琥珀 · 注意 */
+  --warn-soft: #fdf3e0;
+  --warn-line: #e7c895;
+
+  --bad: #b91c1c; /* 深红 · 严重 */
+  --bad-soft: #fce7e7;
+  --bad-line: #f2b5b5;
+
+  --good: #166534; /* 森林绿 · 正向 */
+  --good-soft: #e0efe5;
+  --good-line: #b0d4bc;
+
+  --info: #475569; /* 板岩 · 中性信息 */
+  --info-soft: #eef1f5;
+
+  /* 字体 */
+  --font-display:
+    "Source Serif 4", "Source Serif Pro", "Noto Serif SC", Georgia,
+    "Times New Roman", "Songti SC", "SimSun", serif;
+  --font-body:
+    -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", "PingFang SC",
+    "Microsoft YaHei", "Helvetica Neue", Arial, sans-serif;
+  --font-mono:
+    "JetBrains Mono", "SF Mono", "Cascadia Code", "Consolas", "Menlo",
+    "Roboto Mono", monospace;
+
+  /* 圆角 · 收紧 */
+  --r-0: 0;
+  --r-1: 2px;
+  --r-2: 4px;
+  --r-3: 6px;
+  --r-4: 8px;
+
+  /* 节奏 */
+  --sp-1: 4px;
+  --sp-2: 8px;
+  --sp-3: 12px;
+  --sp-4: 16px;
+  --sp-5: 20px;
+  --sp-6: 24px;
+  --sp-7: 32px;
+  --sp-8: 40px;
+
+  /* 不再用 box-shadow 漂浮；改用 1px 描边 */
+  --border: var(--line);
+  --border-2: var(--line-2);
+  --border-1: 1px solid var(--line);
+
+  font-family: var(--font-body);
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--ink);
+  background: var(--paper);
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  font-feature-settings: "cv11", "ss01", "ss03";
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  min-width: 320px;
+  min-height: 100%;
+  background: var(--paper);
+  /* 移动端基础 */
+  -webkit-text-size-adjust: 100%;
+  -webkit-tap-highlight-color: transparent;
+  overscroll-behavior-x: none;
+}
+
+html {
+  /* 防止 vw 转换导致桌面端意外水平溢出 */
+  overflow-x: hidden;
+}
+
+#app {
+  min-height: 100vh;
+}
+
+button,
+input,
+textarea,
+select {
+  font: inherit;
+  color: inherit;
+}
+
+button {
+  cursor: pointer;
+  border: 0;
+  background: transparent;
+  transition:
+    background-color 0.15s ease,
+    color 0.15s ease,
+    border-color 0.15s ease;
+}
+
+button:disabled {
+  cursor: not-allowed;
+}
+
+button:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible,
+a:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+a {
+  color: var(--accent);
+  text-decoration: none;
+}
+
+a:hover {
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+::selection {
+  background: rgba(30, 58, 138, 0.18);
+}
+
+/* 滚动条 */
+::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: var(--line-2);
+  border: 2px solid var(--paper);
+  border-radius: 0;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: var(--ink-3);
+}
+
+/* font-variant-numeric: tabular-nums 让数字等宽对齐，适用于表格/统计数字 */
+.num,
+.tabular {
+  font-variant-numeric: tabular-nums;
+}
+
+.mono {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.01em;
+}
+
+.serif {
+  font-family: var(--font-display);
+}
+
+/* 文本层级 */
+h1,
+h2,
+h3,
+h4,
+h5,
+h6 {
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  color: var(--ink);
+}
+
+/* 全局工具类 */
+.muted {
+  color: var(--ink-3);
+}
+.faint {
+  color: var(--ink-4);
+}
+
+/* prefers-reduced-motion：系统级"减少动画"设置，无障碍支持 */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* Element Plus 深度覆盖：通过覆盖组件的 CSS 变量实现主题统一
+   使用 CSS 变量覆盖，而非直接修改组件内部样式，更稳定 */
+.el-button {
+  --el-button-bg-color: var(--surface);
+  --el-button-text-color: var(--ink);
+  --el-button-border-color: var(--line-2);
+  --el-button-hover-bg-color: var(--surface-2);
+  --el-button-hover-border-color: var(--ink-2);
+  --el-button-hover-text-color: var(--ink);
+  --el-button-active-bg-color: var(--surface-3);
+  --el-button-active-border-color: var(--ink);
+  --el-button-disabled-bg-color: var(--surface-3);
+  --el-button-disabled-text-color: var(--ink-4);
+  --el-button-disabled-border-color: var(--line);
+  --el-button-border-radius: var(--r-2);
+  font-weight: 500;
+}
+
+.el-button--primary {
+  --el-button-bg-color: var(--accent);
+  --el-button-text-color: #fff;
+  --el-button-border-color: var(--accent);
+  --el-button-hover-bg-color: #15296a;
+  --el-button-hover-border-color: #15296a;
+  --el-button-hover-text-color: #fff;
+  --el-button-active-bg-color: #0f1f50;
+  --el-button-active-border-color: #0f1f50;
+  --el-button-disabled-bg-color: var(--ink-4);
+  --el-button-disabled-border-color: var(--ink-4);
+  --el-button-disabled-text-color: #fff;
+}
+
+.el-tag {
+  --el-tag-border-color: var(--line-2);
+  --el-tag-bg-color: var(--surface-3);
+  --el-tag-text-color: var(--ink-2);
+  border-radius: var(--r-1);
+  font-weight: 500;
+}
+.el-tag--primary {
+  --el-tag-bg-color: var(--accent-soft);
+  --el-tag-border-color: var(--accent-line);
+  --el-tag-text-color: var(--accent);
+}
+.el-tag--success {
+  --el-tag-bg-color: var(--good-soft);
+  --el-tag-border-color: var(--good-line);
+  --el-tag-text-color: var(--good);
+}
+.el-tag--warning {
+  --el-tag-bg-color: var(--warn-soft);
+  --el-tag-border-color: var(--warn-line);
+  --el-tag-text-color: var(--warn);
+}
+.el-tag--danger {
+  --el-tag-bg-color: var(--bad-soft);
+  --el-tag-border-color: var(--bad-line);
+  --el-tag-text-color: var(--bad);
+}
+.el-tag--info {
+  --el-tag-bg-color: var(--info-soft);
+  --el-tag-border-color: var(--line-2);
+  --el-tag-text-color: var(--info);
+}
+
+.el-input__wrapper,
+.el-textarea__inner,
+.el-select__wrapper {
+  background: var(--surface);
+  box-shadow: 0 0 0 1px var(--line-2) inset !important;
+  border-radius: var(--r-2) !important;
+  transition: box-shadow 0.15s ease;
+}
+.el-input__wrapper:hover,
+.el-select__wrapper:hover {
+  box-shadow: 0 0 0 1px var(--ink-3) inset !important;
+}
+.el-input__wrapper.is-focus,
+.el-select__wrapper.is-focused,
+.el-textarea__inner:focus {
+  box-shadow: 0 0 0 1px var(--accent) inset !important;
+}
+
+.el-table {
+  --el-table-bg-color: transparent;
+  --el-table-tr-bg-color: transparent;
+  --el-table-header-bg-color: var(--surface-2);
+  --el-table-header-text-color: var(--ink-2);
+  --el-table-text-color: var(--ink);
+  --el-table-border-color: var(--line);
+  --el-table-row-hover-bg-color: var(--surface-2);
+  --el-table-border: 1px solid var(--line);
+  --el-table-header-border-color: var(--line);
+  font-size: 13px;
+}
+.el-table th.el-table__cell {
+  font-weight: 600;
+  font-size: 12px;
+  letter-spacing: 0.04em;
+  color: var(--ink-2);
+  background: var(--surface-2);
+  border-bottom: 1px solid var(--line-2);
+}
+.el-table td.el-table__cell {
+  border-bottom: 1px solid var(--line);
+}
+.el-table--border,
+.el-table--group,
+.el-table--border td,
+.el-table--border th.el-table__cell {
+  border-color: var(--line);
+}
+
+.el-dialog {
+  --el-dialog-bg-color: var(--surface);
+  --el-dialog-border-radius: var(--r-3);
+  --el-dialog-padding-primary: 20px;
+}
+.el-dialog__header {
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--line);
+  margin-right: 0;
+}
+.el-dialog__title {
+  font-family: var(--font-display);
+  font-size: 17px;
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.el-message {
+  border-radius: var(--r-2);
+  border: 1px solid var(--line-2);
+}
+
+.el-empty__description p {
+  color: var(--ink-3);
+}
+
+.el-radio__input.is-checked + .el-radio__label,
+.el-radio__input.is-checked .el-radio__inner {
+  --el-color-primary: var(--accent);
+}
+
+.el-switch.is-checked .el-switch__core {
+  background: var(--accent);
+  border-color: var(--accent);
+}
+
+/* 深色主题：通过 [data-theme="dark"] 属性选择器覆盖所有 CSS 变量
+   切换方式：document.documentElement.setAttribute('data-theme', 'dark') */
+[data-theme="dark"] {
+  --ink: #e8eaed;
+  --ink-2: #b0b5bc;
+  --ink-3: #7c828a;
+  --ink-4: #555a61;
+
+  --paper: #0e1116;
+  --surface: #1a1d23;
+  --surface-2: #22262d;
+  --surface-3: #2c3038;
+
+  --line: #2c3038;
+  --line-2: #3a3f48;
+
+  --accent: #5b8def;
+  --accent-soft: rgba(91, 141, 239, 0.12);
+  --accent-line: rgba(91, 141, 239, 0.25);
+
+  --warn: #f59e0b;
+  --warn-soft: rgba(245, 158, 11, 0.1);
+  --warn-line: rgba(245, 158, 11, 0.25);
+
+  --bad: #ef4444;
+  --bad-soft: rgba(239, 68, 68, 0.1);
+  --bad-line: rgba(239, 68, 68, 0.25);
+
+  --good: #22c55e;
+  --good-soft: rgba(34, 197, 94, 0.1);
+  --good-line: rgba(34, 197, 94, 0.25);
+
+  --info: #94a3b8;
+  --info-soft: rgba(148, 163, 184, 0.1);
+}
+
+[data-theme="dark"] body {
+  background: #0e1116;
+}
+
+[data-theme="dark"] ::selection {
+  background: rgba(91, 141, 239, 0.3);
+}
+
+/* =============================================================
+   移动端 · 表格横滚容器
+   ============================================================= */
+.table-scroll {
+  width: 100%;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+/* ≤768px：表格强制最小宽度 + 小字号 */
+@media (max-width: 768px) {
+  .table-scroll .el-table {
+    font-size: 12px;
+    min-width: 600px;
+  }
+  .table-scroll .el-table th.el-table__cell,
+  .table-scroll .el-table td.el-table__cell {
+    padding: 6px 8px;
+  }
+}

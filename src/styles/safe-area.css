@@ -1,0 +1,31 @@
+/* =============================================================
+   Safe Area · iOS 刘海屏 / Android 全面屏安全区适配
+   ============================================================= */
+
+:root {
+  /* 基础 fallback 0，避免 env() 在不支持的浏览器返回 undefined */
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-right: env(safe-area-inset-right, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+  --safe-left: env(safe-area-inset-left, 0px);
+}
+
+/* 实用工具类 · 业务按需取用 */
+.safe-top {
+  padding-top: var(--safe-top);
+}
+.safe-bottom {
+  padding-bottom: var(--safe-bottom);
+}
+.safe-left {
+  padding-left: var(--safe-left);
+}
+.safe-right {
+  padding-right: var(--safe-right);
+}
+
+/* 全局兜底：iOS Safari 横滑抖动禁止 */
+html,
+body {
+  overscroll-behavior-x: none;
+}
